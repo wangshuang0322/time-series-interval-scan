@@ -1,0 +1,5 @@
+torch==2.7.1
+numpy==2.2.6
+# Optional (for regenerating plots and editable Word reports)
+# Pillow
+# python-docx

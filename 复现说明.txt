@@ -1,0 +1,42 @@
+时间间隔感知的时序图像扫描与分类
+================================
+已附原始数据、完整预测、模型权重和日志。无需安装任何包即可直接查看 CSV。
+全部数据文件路径相对于脚本所在目录。请解压到新的可写目录运行；重训会覆盖同名结果。
+
+一、复现环境
+训练使用 Windows，Python 3.13，torch 2.7.1+cpu，numpy 2.2.6，2 个 CPU 线程。
+建议使用独立虚拟环境，避免改动已有的深度学习依赖。复现需用 64 位 Python 3.13。
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install torch==2.7.1 numpy==2.2.6
+以下命令的 python 指该环境的解释器，在 Windows 中可以直接替换为 .venv\Scripts\python.exe。
+不依赖 mamba-ssm、torchvision 或 CUDA。实现的是轻量 Mamba 风格模块，非官方 VMamba 复现。
+
+二、核验与重跑
+仅核验已保存结果可直接执行
+python verify_matched.py
+python stats.py
+python route_test.py
+最后一步加载 15 个双尺度模型并检查重算预测，同时更新 routes.csv。
+完整训练顺序如下
+python train.py
+python analyze.py
+python matched.py
+python route_test.py
+python bands.py
+python stats.py
+python verify_matched.py
+train.py 启动时对比并行扫描和逐步递推，训练结束保存每个数据集每个种子的主结果。matched.py 补跑固定三带的双尺度逐行和按间隔模型。主训练保存最后一轮完整模型权重，其他对照保留预测而非全部权重。程序使用相同训练集与测试集，无验证集挑选。不同平台的数值误差可能改变接近并列的选带排序。
+如需重画图像与重建可编辑报告，另安装 Pillow 和 python-docx，并在带微软雅黑字体的 Windows 上运行 python plots.py 和 python report.py。报告叙述按本次结果写成，重跑后应先核对结果再使用。Word 及 PDF 定稿另附。
+
+三、文件索引
+dataio.py 负责读取数据，model.py 包含带坐标生成、门控、选择性状态更新与熵权。
+training.log 为主实验训练记录，matched.csv 同时记录补充实验的首末训练损失。主日志末列单位为秒，包括每个配置的训练和推理等操作。
+runs/*.pt 为完整双尺度模型的 state_dict。每一份同时支持 E 与 F。
+runs/*.json 内 labels 顺序对应零基类别。metrics 的每组依次为准确率百分数、宏 F1。training 含参与训练的参数量和 60 轮训练损失。M 是 E/F 共享网络。
+runs/*.csv 的 id 从 1 起，label 为原始标签，true 为编码标签。各字母列为预测标签。fine、coarse 为两个尺度的独立输出，末尾数字表示该类别概率。fine_weight 是细尺度权重。T_bands、M_bands、coarse_bands 分别为单尺度选带、双尺度细带、双尺度粗带的三位编号，打开时按文本读以保留前导零。
+runs/*_R.npy 与 *_L.npy 是双尺度补充对照的分支概率，轴依次为尺度、测试记录、类别。
+summary.csv 为主实验逐种子结果，matched.csv 为补充对照，routes.csv 为冻结后强制固定选带的干预，bands.csv 为六带分离度与选择率相关。统计结果按未取整数计算。
+数据来自 https://github.com/sktime/sktime/tree/main/sktime/datasets/data
+TRAIN.ts 与 TEST.ts 为 ItalyPowerDemand。另两组沿用文件原名。原始说明保留在文件头。
+
+

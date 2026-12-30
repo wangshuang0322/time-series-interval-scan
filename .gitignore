@@ -1,0 +1,26 @@
+# Local bundled dependencies (do not push to GitHub)
+localpkgs/
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Archives
+*.zip
+
+# Intermediate layout/preview artifacts & duplicates
+排版/
+成果/
+check.pdf
+pages.jpg
+charts.jpg
+报告.docx
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,21 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import {Presentation,PresentationFile} from '../大作业_初版_改进版/时间分类序列大作业/node_modules/@oai/artifact-tool/dist/artifact_tool.mjs'
+import {makeSpeakerNotesParagraphs,finalizePresentation} from 'file:///C:/Users/27327/.codex/plugins/cache/openai-primary-runtime/presentations/26.1213.12000/skills/presentations/container_tools/artifact_tool_utils.mjs'
+import {defineLayoutSlot,fillLayoutSlot,addSlideNumber} from 'file:///C:/Users/27327/.codex/plugins/cache/openai-primary-runtime/presentations/26.1213.12000/skills/presentations/container_tools/native_layout_slots.mjs'
+const font='Microsoft YaHei',fontPolicy={basis:'design',families:[font]},p=Presentation.create({slideSize:{width:1280,height:720}})
+const navy='#101010',teal='#111111',white='#FFFFFF',pos=(left,top,width,height)=>({left,top,width,height}),style=(n,color=navy,bold=false)=>({typeface:font,fontSize:n+'pt',bold,color,alignment:'left',verticalAlignment:'middle',insets:{left:0,right:0,top:0,bottom:0}})
+let s
+function txt(t,x,y,w,h,n=20,c=navy,b=false,name='正文'){
+let a=s.shapes.add({name,geometry:'textbox',position:pos(x,y,w,h),fill:'none',line:{style:'solid',width:0,fill:'none'}});a.text=t;a.text.style=style(n,c,b)}
+function img(f,x,y,w){s.images.add({blob:fs.readFileSync(f+'.png'),contentType:'image/png',alt:f,position:pos(x,y,w,w)})}
+const data='https://www.timeseriesclassification.com/description.php?Dataset=ItalyPowerDemand',paper='https://arxiv.org/abs/1506.00327',exp='课程论文表 3 和表 4，summary.csv、matched.csv'
+function note(c,...sources){s.speakerNotes.text=makeSpeakerNotesParagraphs({cues:[c],sources})}
+const master=p.masters.add('Research'),l=p.layouts.add('实验');l.setParentLayoutId(master.id)
+const title=defineLayoutSlot(l,{name:'Title',type:'title',index:1,position:pos(68,50,1150,80),style:style(32,navy,true)})
+addSlideNumber(master,{position:pos(1180,654,65,38),style:style(13,teal)})
+function page(t){s=p.slides.add({layoutId:l.id});s.background.fill='#FFFFFF';fillLayoutSlot(s,title,t)}
+function row(i,a,b){let y=174+i*148;txt(a,70,y,300,100,22,teal,true);txt(b,375,y,820,100,20)}
+function table(rows,y,h,sz=18){
+let v=rows.map(a=>a.split('|')),z=s.tables.add({rows:v.length,columns:v[0].length,left:70,top:y,width:1130,height:h,values:v})
+v.forEach((r,i)=>r.forEach((a,j)=>{let c=z.getCell(i,j);c.fill=i?(i%2?'#EEEEEE':'#F9F9F9'):navy;c.text.style={...style(sz,i?navy:white,!i),alignment:'center'}}))}
